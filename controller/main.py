@@ -365,6 +365,7 @@ def job_to_job_definition(job, task_id, image_sha=None):
         env["EHRQL_METADATA"] = json.dumps(
             {
                 "job_id": job.id,
+                "user_id": job.user_id,
                 "project": job.project,  # the project slug, sent by job-server
             }
         )
@@ -412,6 +413,7 @@ def job_to_job_definition(job, task_id, image_sha=None):
         allow_database_access=job.requires_db,
         database_name=job.database_name if job.requires_db else None,
         user=job.user,
+        user_id=job.user_id,
         # in future, these may come from the CreateRequest, but for now, we have
         # config defaults.
         cpu_count=config.DEFAULT_JOB_CPU_COUNT[job.backend],
@@ -664,6 +666,7 @@ def update_job(job):
 def get_attributes_for_job_task(job):
     return {
         "user": job.user or "unknown",
+        "user_id": job.user_id or "unknown",
         "project": job.project or "unknown",
         "orgs": ",".join(job.orgs or []),
     }

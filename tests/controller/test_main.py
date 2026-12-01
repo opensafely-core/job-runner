@@ -922,6 +922,7 @@ def test_job_definition_defaults(db):
         "cpu_count": 2.0,
         "created_at": ts,
         "user": "testuser",
+        "user_id": "gh_123456",
         "database_name": None,
         "env": {
             "OPENSAFELY_BACKEND": "test",
@@ -1024,7 +1025,7 @@ def test_job_definition_ehrql_metadata(db):
     job_definition = main.job_to_job_definition(job, task_id="")
     assert (
         job_definition.env["EHRQL_METADATA"]
-        == f'{{"job_id": "{job.id}", "project": "test-project"}}'
+        == f'{{"job_id": "{job.id}", "user_id": "{job.user_id}", "project": "test-project"}}'
     )
 
 
