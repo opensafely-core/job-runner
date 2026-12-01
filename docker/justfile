@@ -1,6 +1,6 @@
 import '../justfile.base'
 
-set dotenv-load := true
+set dotenv-load
 
 export PYTEST_HOST_TMP := "/tmp/jobrunner-docker"
 

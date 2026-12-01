@@ -31,3 +31,6 @@ venv
 workdir
 /lib
 /node_modules
+
+# imported renovate just recipes (fetched from https://github.com/bennettoxford/renovate-config)
+justfile.renovate
