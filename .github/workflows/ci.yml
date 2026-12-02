@@ -46,11 +46,7 @@ jobs:
 
   test-docker:
     runs-on: ubuntu-24.04
-    name: Test docker image (${{ matrix.docker-backend }})
-    strategy:
-      fail-fast: false
-      matrix:
-        docker-backend: [github-native, docker.io]
+    name: Test docker image
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,7 +56,6 @@ jobs:
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3
 
       - name: Swap runner's Docker for docker.io (to match the docker used in the backend)
-        if: matrix.docker-backend == 'docker.io'
         run: |
           sudo systemctl stop docker
           sudo apt-get remove -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
@@ -84,11 +79,7 @@ jobs:
         run: just docker/functional-test
 
       - name: Save image as artifact
-        # We only want to persist a single image here so we need to pick a backend. The
-        # image contents should be very close to identical so it's a fairly arbitrary
-        # choice. But the docker.io backend is slightly newer and matches what we
-        # currently have in TPP so it makes sense to use that.
-        if: success() && matrix.docker-backend == 'docker.io'
+        if: success()
         uses: ./.github/actions/save-image-as-artifact
         with:
           image-name: job-runner
