@@ -361,12 +361,14 @@ def job_to_job_definition(job, task_id, image_sha=None):
             list(chain.from_iterable(job.analysis_scope.values()))
         )
         # Set the user/job metadata to be passed to ehrql; this must be a json object of k:v
-        # string pairs, which ehrql expects as an environment variable.
+        # string pairs, which ehrql expects as an environment variable. If a field can
+        # potentially be None or a non-string, ensure that it is converted to an explicit
+        # string here.
         env["EHRQL_METADATA"] = json.dumps(
             {
                 "job_id": job.id,
                 "user_id": job.user_id or "",
-                "project": job.project,  # the project slug, sent by job-server
+                "project": job.project or "",  # the project slug, sent by job-server
             }
         )
         # Temporary code (pinkie promise! - evansd 2026-04-22) to see what effect
