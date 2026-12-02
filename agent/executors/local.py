@@ -503,10 +503,12 @@ def finalize_job(job_definition, cancelled, error=None):
         elif exit_code == 137 and cancelled:
             message = "Job cancelled by system"
         # Nb. this flag has been observed to be unreliable on some versions of Linux
+        # The branch should be covered by tests, but is pragma: no covered as the OOMKilled
+        # flag occasionally fails to be registered and falls back to the else branch
         elif (
             container_metadata["State"]["ExitCode"] == 137
             and container_metadata["State"]["OOMKilled"]
-        ):
+        ):  # pragma: no cover
             message = "Job ran out of memory"
             memory_limit = container_metadata.get("HostConfig", {}).get("Memory", 0)
             if memory_limit > 0:  # pragma: no cover

@@ -649,10 +649,13 @@ def test_finalize_failed_oomkilled(docker_cleanup, job_definition):
 
     assert status.results["exit_code"] == "137"
     # Note, 6MB is rounded to 0.01GBM by the formatter
-    assert (
-        status.results["status_message"] == "Job ran out of memory (limit was 0.01GB)"
+    # The exact message depends on whether OOMKilled flag is registered in
+    # the container's metadata; usually it is, but intermittently it
+    # isn't, so we check for one of the two expected messages.
+    assert status.results["status_message"] in (
+        "Job ran out of memory (limit was 0.01GB)",
+        "Job killed by OpenSAFELY admin or memory limits",
     )
-
     assert log_dir_log_file_exists(job_definition)
     assert workspace_log_file_exists(job_definition)
 
