@@ -114,7 +114,6 @@ def get_trace(tracer=None):
 
 def set_tmp_workdir_config(monkeypatch, tmp_path):
     monkeypatch.setattr("common.config.WORKDIR", tmp_path)
-    monkeypatch.setattr("controller.config.DATABASE_FILE", tmp_path / "db.sqlite")
     config_vars = {
         "common": ["GIT_REPO_DIR"],
         "agent": [
@@ -136,9 +135,6 @@ def set_tmp_workdir_config(monkeypatch, tmp_path):
 @pytest.fixture
 def tmp_work_dir(request, monkeypatch, tmp_path):
     set_tmp_workdir_config(monkeypatch, tmp_path)
-
-    # ensure db initialise
-    database.ensure_db()
 
     # Ok, so this is a bit complex.
     #
