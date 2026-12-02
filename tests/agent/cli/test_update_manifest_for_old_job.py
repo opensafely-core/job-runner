@@ -98,7 +98,7 @@ def write_mock_manifest_file(job_definition, workspace_dir, outputs=None):
 )
 @pytest.mark.needs_docker
 def test_update_manifest_for_old_job(
-    docker_cleanup, job_definition, tmp_work_dir, action, is_current_action
+    docker_cleanup, job_definition, action, is_current_action
 ):
     # Set up and run a previous job for the specified action
     job_definition.action = action
@@ -147,7 +147,7 @@ def test_update_manifest_for_old_job(
     assert output_metadata["col_count"] == 2
 
 
-def test_update_manifest_for_old_job_with_excluded_file(job_definition, tmp_work_dir):
+def test_update_manifest_for_old_job_with_excluded_file(job_definition):
     # Set up manifest and log files for a previous job for an action that exists in the project.yaml,
     # which produced an excluded file
     job_definition.action = "generate_dataset"
@@ -194,9 +194,7 @@ def test_update_manifest_for_old_job_with_excluded_file(job_definition, tmp_work
     assert output_metadata["col_count"] is None
 
 
-def test_update_manifest_does_not_overwrite_manifest_outputs(
-    job_definition, tmp_work_dir
-):
+def test_update_manifest_does_not_overwrite_manifest_outputs(job_definition):
     # Set up manifest and log files for a previous job
     job_definition.action = "generate_dataset"
     job_definition.output_spec = {
@@ -228,7 +226,7 @@ def test_update_manifest_does_not_overwrite_manifest_outputs(
     assert "out_of_date_action" not in output_metadata
 
 
-def test_update_manifest_no_matching_manifest(tmp_work_dir):
+def test_update_manifest_no_matching_manifest():
     # try to update the manifest with this job
     with pytest.raises(AssertionError, match="Could not find existing manifest file"):
         update_manifest_for_old_job.run(
@@ -240,7 +238,7 @@ def test_update_manifest_no_matching_manifest(tmp_work_dir):
         )
 
 
-def test_update_manifest_no_matching_job(tmp_work_dir):
+def test_update_manifest_no_matching_job():
     level4_dir = local.get_medium_privacy_workspace("workspace")
     local.write_manifest_file(level4_dir, {})
     assert (
@@ -253,7 +251,7 @@ def test_update_manifest_no_matching_job(tmp_work_dir):
     )
 
 
-def test_get_full_job_id_no_matching_jobs(tmp_work_dir):
+def test_get_full_job_id_no_matching_jobs():
     assert update_manifest_for_old_job.get_full_job_id("foo") is None
 
 

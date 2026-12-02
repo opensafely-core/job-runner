@@ -18,7 +18,7 @@ def configure_backends(monkeypatch):
     monkeypatch.setattr("common.config.BACKENDS", ["test_backend"])
 
 
-def test_get_no_args(capsys, tmp_work_dir):
+def test_get_no_args(capsys, db):
     flags.run(["get", "--backend", "test_backend"])
     stdout, stderr = capsys.readouterr()
     assert stdout == ""
@@ -31,7 +31,7 @@ def test_get_no_args(capsys, tmp_work_dir):
     assert stderr == ""
 
 
-def test_args_get(capsys, tmp_work_dir):
+def test_args_get(capsys, db):
     flags.run(["get", "foo", "--backend", "test_backend"])
     stdout, stderr = capsys.readouterr()
     assert stdout == "[test_backend] foo=None (never set)\n"
@@ -44,7 +44,7 @@ def test_args_get(capsys, tmp_work_dir):
     assert stderr == ""
 
 
-def test_args_set(capsys, tmp_work_dir, freezer):
+def test_args_set(capsys, db, freezer):
     freezer.move_to(TEST_DATESTR)
     flags.run(["set", "foo=bar", "--backend", "test_backend"])
     stdout, stderr = capsys.readouterr()
@@ -53,7 +53,7 @@ def test_args_set(capsys, tmp_work_dir, freezer):
     assert queries.get_flag("foo", "test_backend").value == "bar"
 
 
-def test_args_set_clear(capsys, tmp_work_dir, freezer):
+def test_args_set_clear(capsys, db, freezer):
     freezer.move_to(TEST_DATESTR)
     queries.set_flag("foo", "bar", "test_backend")
     flags.run(["set", "--backend", "test_backend", "foo="])
@@ -63,7 +63,7 @@ def test_args_set_clear(capsys, tmp_work_dir, freezer):
     assert queries.get_flag("foo", "test_backend").value is None
 
 
-def test_args_set_error(capsys, tmp_work_dir, freezer):
+def test_args_set_error(capsys, freezer):
     freezer.move_to(TEST_DATESTR)
     with pytest.raises(SystemExit):
         flags.run(["set", "foo", "--backend", "test_backend"])
@@ -72,7 +72,7 @@ def test_args_set_error(capsys, tmp_work_dir, freezer):
     assert stdout == ""
 
 
-def test_args_get_create(capsys, tmp_work_dir):
+def test_args_get_create(capsys, db):
     database.get_connection().execute("DROP TABLE flags")
     with pytest.raises(SystemExit) as e:
         flags.run(["get", "--backend", "test_backend"])
@@ -85,7 +85,7 @@ def test_args_get_create(capsys, tmp_work_dir):
     assert stderr == ""
 
 
-def test_args_set_create(capsys, tmp_work_dir, freezer):
+def test_args_set_create(capsys, db, freezer):
     freezer.move_to(TEST_DATESTR)
     database.get_connection().execute("DROP TABLE flags")
     with pytest.raises(SystemExit) as e:

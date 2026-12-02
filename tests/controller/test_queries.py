@@ -4,21 +4,21 @@ from controller.lib.database import get_connection
 from controller.queries import get_flag_value, set_flag
 
 
-def test_get_flag_no_table_does_not_error(tmp_work_dir):
+def test_get_flag_no_table_does_not_error(db):
     conn = get_connection()
     conn.execute("DROP TABLE IF EXISTS flags")
     assert get_flag_value("foo", backend="foo") is None
 
 
-def test_get_flag_no_row(tmp_work_dir):
+def test_get_flag_no_row(db):
     assert get_flag_value("foo", backend="foo") is None
 
 
-def test_get_flag_no_row_with_default(tmp_work_dir):
+def test_get_flag_no_row_with_default(db):
     assert get_flag_value("foo", backend="foo", default="default") == "default"
 
 
-def test_set_flag(tmp_work_dir):
+def test_set_flag(db):
     assert get_flag_value("foo", backend="foo") is None
     ts1 = set_flag("foo", "bar", backend="foo").timestamp
     assert get_flag_value("foo", backend="foo") == "bar"
@@ -30,7 +30,7 @@ def test_set_flag(tmp_work_dir):
     assert get_flag_value("foo", backend="foo") is None
 
 
-def test_set_flag_multiple_backends(tmp_work_dir):
+def test_set_flag_multiple_backends(db):
     assert get_flag_value("foo", backend="test1") is None
     set_flag("foo", "bar", backend="test1")
     assert get_flag_value("foo", backend="test1") == "bar"

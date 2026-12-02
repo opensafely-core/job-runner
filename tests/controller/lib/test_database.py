@@ -35,7 +35,7 @@ def test_get_connection():
     assert conn is get_connection(db)
 
 
-def test_basic_roundtrip(tmp_work_dir):
+def test_basic_roundtrip(db):
     job = Job(
         id="foo123",
         rap_id="bar123",
@@ -54,7 +54,7 @@ def test_basic_roundtrip(tmp_work_dir):
     assert j.cancelled is None
 
 
-def test_insert_in_transaction_success(tmp_work_dir):
+def test_insert_in_transaction_success(db):
     job = Job(
         id="foo123",
         rap_id="bar123",
@@ -73,7 +73,7 @@ def test_insert_in_transaction_success(tmp_work_dir):
     assert spans[0].name == "TRANSACTION"
 
 
-def test_insert_in_transaction_fail(tmp_work_dir):
+def test_insert_in_transaction_fail(db):
     job = Job(
         id="foo123",
         rap_id="bar123",
@@ -94,7 +94,7 @@ def test_insert_in_transaction_fail(tmp_work_dir):
     assert spans[0].name == "TRANSACTION"
 
 
-def test_generate_insert_sql(tmp_work_dir):
+def test_generate_insert_sql(db):
     job = Job(id="foo123", action="foo")
     sql, _ = generate_insert_sql(job)
 
@@ -104,7 +104,7 @@ def test_generate_insert_sql(tmp_work_dir):
     )
 
 
-def test_update(tmp_work_dir):
+def test_update(db):
     job = Job(id="foo123", action="foo")
     insert(job)
     job.action = "bar"
@@ -112,13 +112,13 @@ def test_update(tmp_work_dir):
     assert find_one(Job, id="foo123").action == "bar"
 
 
-def test_upsert_insert(tmp_work_dir):
+def test_upsert_insert(db):
     job = Job(id="foo123", action="bar")
     upsert(job)
     assert find_one(Job, id="foo123").action == "bar"
 
 
-def test_upsert_update(tmp_work_dir):
+def test_upsert_update(db):
     job = Job(id="foo123", action="foo")
     insert(job)
     job.action = "bar"
@@ -126,7 +126,7 @@ def test_upsert_update(tmp_work_dir):
     assert find_one(Job, id="foo123").action == "bar"
 
 
-def test_upsert_insert_composite_key(tmp_work_dir):
+def test_upsert_insert_composite_key(db):
     flag1 = Flag(id="foo", backend="test1", value="bar")
     flag2 = Flag(id="foo", backend="test2", value="baz")
     upsert(flag1, keys=("id", "backend"))
@@ -135,7 +135,7 @@ def test_upsert_insert_composite_key(tmp_work_dir):
     assert find_one(Flag, id="foo", backend="test2").value == "baz"
 
 
-def test_upsert_update_composite_key(tmp_work_dir):
+def test_upsert_update_composite_key(db):
     flag1 = Flag(id="foo", backend="test1", value="bar")
     flag2 = Flag(id="foo", backend="test2", value="baz")
     insert(flag1)
@@ -148,7 +148,7 @@ def test_upsert_update_composite_key(tmp_work_dir):
     assert find_one(Flag, id="foo", backend="test2").value == "def"
 
 
-def test_update_excluding_a_field(tmp_work_dir):
+def test_update_excluding_a_field(db):
     job = Job(id="foo123", action="foo", commit="commit-of-glory")
     insert(job)
     job.action = "bar"
@@ -159,7 +159,7 @@ def test_update_excluding_a_field(tmp_work_dir):
     assert j.commit == "commit-of-glory"
 
 
-def test_exists_where(tmp_work_dir):
+def test_exists_where(db):
     insert(Job(id="foo123", state=State.PENDING))
     insert(Job(id="foo124", state=State.RUNNING))
     insert(Job(id="foo125", state=State.FAILED))
@@ -169,7 +169,7 @@ def test_exists_where(tmp_work_dir):
     assert job_id_exists is True
 
 
-def test_exists_where_null(tmp_work_dir):
+def test_exists_where_null(db):
     insert(Job(id="foo123", backend=None))
     insert(Job(id="foo124", backend="test"))
     insert(Job(id="foo125", backend="foo"))
@@ -179,7 +179,7 @@ def test_exists_where_null(tmp_work_dir):
     assert job_no_backend is False
 
 
-def test_count_where(tmp_work_dir):
+def test_count_where(db):
     insert(Job(id="foo123", state=State.PENDING))
     insert(Job(id="foo124", state=State.RUNNING))
     insert(Job(id="foo125", state=State.FAILED))
@@ -189,7 +189,7 @@ def test_count_where(tmp_work_dir):
     assert jobs_with_id == 1
 
 
-def test_select_values(tmp_work_dir):
+def test_select_values(db):
     insert(Job(id="foo123", state=State.PENDING))
     insert(Job(id="foo124", state=State.RUNNING))
     insert(Job(id="foo125", state=State.FAILED))
@@ -199,18 +199,18 @@ def test_select_values(tmp_work_dir):
     assert values == [State.RUNNING]
 
 
-def test_find_one_returns_a_single_value(tmp_work_dir):
+def test_find_one_returns_a_single_value(db):
     insert(Job(id="foo123", workspace="the-workspace"))
     job = find_one(Job, id="foo123")
     assert job.workspace == "the-workspace"
 
 
-def test_find_one_fails_if_there_are_no_results(tmp_work_dir):
+def test_find_one_fails_if_there_are_no_results(db):
     with pytest.raises(ValueError):
         find_one(Job, id="foo123")
 
 
-def test_find_one_fails_if_there_is_more_than_one_result(tmp_work_dir):
+def test_find_one_fails_if_there_is_more_than_one_result(db):
     insert(Job(id="foo123", workspace="the-workspace"))
     insert(Job(id="foo456", workspace="the-workspace"))
     with pytest.raises(ValueError):

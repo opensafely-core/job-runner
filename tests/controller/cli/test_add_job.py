@@ -6,7 +6,7 @@ from controller.lib import database
 from controller.models import Job
 
 
-def test_add_job(monkeypatch, tmp_work_dir, db, test_repo):
+def test_add_job(db, test_repo):
     rap_create_request, jobs = add_job.run(
         [str(test_repo.path), "generate_dataset", "--backend", "test"]
     )
@@ -19,7 +19,7 @@ def test_add_job(monkeypatch, tmp_work_dir, db, test_repo):
     assert db_jobs[0].action == "generate_dataset"
 
 
-def test_add_job_with_bad_commit(monkeypatch, tmp_work_dir, db):
+def test_add_job_with_bad_commit(db):
     with pytest.raises(GithubValidationError):
         add_job.run(
             [
