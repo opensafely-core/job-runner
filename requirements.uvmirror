@@ -8,17 +8,17 @@ attrs==26.1.0
     # via
     #   jsonschema
     #   referencing
-certifi==2026.10.23
+certifi==2026.11.20
     # via requests
 cfgv==3.5.0
     # via pre-commit
-charset-normalizer==3.5.2
+charset-normalizer==3.5.3
     # via requests
 click==8.5.1
     # via schemathesis
 colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
-coverage==7.17.3
+coverage==7.17.5
     # via pytest-cov
 distlib==0.4.4
     # via virtualenv
@@ -28,7 +28,7 @@ django==6.1.3
     # via opensafely-jobrunner
 execnet==2.1.2
     # via pytest-xdist
-filelock==4.2.12
+filelock==4.3.1
     # via
     #   python-discovery
     #   virtualenv
@@ -40,13 +40,13 @@ graphql-core==3.3.2
     # via hypothesis-graphql
 gunicorn==27.0.1
     # via opensafely-jobrunner
-harfile==0.7.0
+harfile==0.7.1
     # via schemathesis
-hypothesis==6.170.15
+hypothesis==6.170.17
     # via
     #   hypothesis-graphql
     #   schemathesis
-hypothesis-graphql==0.13.6
+hypothesis-graphql==0.13.7
     # via schemathesis
 identify==2.6.20
     # via pre-commit
@@ -121,12 +121,12 @@ opentelemetry-util-http==0.66b2
     #   opentelemetry-instrumentation-django
     #   opentelemetry-instrumentation-requests
     #   opentelemetry-instrumentation-wsgi
-packaging==26.3
+packaging==26.4
     # via
     #   opentelemetry-instrumentation
     #   pytest
     #   virtualenv
-platformdirs==4.14.7
+platformdirs==4.14.8
     # via virtualenv
 pluggy==1.7.0
     # via
@@ -158,9 +158,9 @@ pytest-responses==0.6.0
 pytest-xdist==3.8.0
 python-dateutil==4.0.0
     # via freezegun
-python-discovery==1.9.6
+python-discovery==1.9.7
     # via virtualenv
-pyyaml==6.0.3
+pyyaml==6.0.4
     # via
     #   pre-commit
     #   responses
@@ -215,7 +215,7 @@ urllib3==2.8.0
     # via
     #   requests
     #   responses
-virtualenv==21.15.8
+virtualenv==21.15.13
     # via pre-commit
 werkzeug==3.1.9
     # via schemathesis
