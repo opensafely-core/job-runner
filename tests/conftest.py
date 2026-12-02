@@ -132,7 +132,7 @@ def set_tmp_workdir_config(monkeypatch, tmp_path):
             monkeypatch.setattr(f"{config_type}.config.{var}", tmp_path / var.lower())
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def tmp_work_dir(request, monkeypatch, tmp_path):
     set_tmp_workdir_config(monkeypatch, tmp_path)
 
