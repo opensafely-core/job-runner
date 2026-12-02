@@ -83,7 +83,7 @@ def set_controller_config(monkeypatch):
 @pytest.mark.needs_docker
 @pytest.mark.needs_ghcr
 def test_integration(
-    live_server, tmp_work_dir, docker_cleanup, monkeypatch, test_repo, responses
+    live_server, db, tmp_work_dir, docker_cleanup, monkeypatch, test_repo, responses
 ):
     api = get_executor_api()
     monkeypatch.setattr("common.config.BACKENDS", ["test"])

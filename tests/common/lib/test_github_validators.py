@@ -36,7 +36,7 @@ def test_validate_repo_url_reject_root_url():
         )
 
 
-def test_validate_branch_and_commit(tmp_work_dir):
+def test_validate_branch_and_commit():
     validate_branch_and_commit(
         "https://github.com/opensafely-core/test-public-repository.git",
         "983d348e3f6bfeeac0cd473d5ab950ce03b022e5",
@@ -44,7 +44,7 @@ def test_validate_branch_and_commit(tmp_work_dir):
     )
 
 
-def test_validate_branch_and_commit_no_branch(tmp_work_dir):
+def test_validate_branch_and_commit_no_branch():
     with pytest.raises(GithubValidationError, match="branch name must be supplied"):
         validate_branch_and_commit(
             "https://github.com/opensafely-core/test-public-repository.git",
@@ -53,7 +53,7 @@ def test_validate_branch_and_commit_no_branch(tmp_work_dir):
         )
 
 
-def test_validate_branch_and_commit_rejects_pull_request_ref(tmp_work_dir):
+def test_validate_branch_and_commit_rejects_pull_request_ref():
     with pytest.raises(GithubValidationError, match="Could not find branch"):
         validate_branch_and_commit(
             "https://github.com/opensafely-core/test-public-repository.git",
@@ -62,7 +62,7 @@ def test_validate_branch_and_commit_rejects_pull_request_ref(tmp_work_dir):
         )
 
 
-def test_validate_branch_and_commit_rejects_unreachable_commit(tmp_work_dir):
+def test_validate_branch_and_commit_rejects_unreachable_commit():
     with pytest.raises(GithubValidationError, match="Could not find commit"):
         validate_branch_and_commit(
             "https://github.com/opensafely-core/test-public-repository.git",

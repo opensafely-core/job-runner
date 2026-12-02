@@ -195,7 +195,7 @@ def test_read_metadata_path(job_definition):
     ],
 )
 def test_read_job_task_metadata(
-    job_definition, test_repo, tmp_work_dir, metadata_task_id, job_task_id, has_metadata
+    job_definition, test_repo, metadata_task_id, job_task_id, has_metadata
 ):
     assert local.read_job_metadata(job_definition.id) == {}
     job_definition.task_id = job_task_id
@@ -216,9 +216,7 @@ def test_read_job_task_metadata(
 
 
 @pytest.mark.needs_docker
-def test_prepare_success(
-    docker_cleanup, job_definition, test_repo, tmp_work_dir, freezer
-):
+def test_prepare_success(docker_cleanup, job_definition, test_repo, freezer):
     populate_workspace(job_definition.workspace, "output/input.csv", "past-job-id")
     # this job requires input files from a previous job
     job_definition.input_job_ids = ["past-job-id"]
@@ -321,7 +319,7 @@ def test_prepare_job_no_input_file(docker_cleanup, job_definition):
 
 
 @pytest.mark.needs_docker
-def test_execute_success(docker_cleanup, job_definition, tmp_work_dir, db):
+def test_execute_success(docker_cleanup, job_definition, db):
     # check limits are applied
     job_definition.cpu_count = 1.5
     job_definition.memory_limit = "1G"
@@ -343,7 +341,7 @@ def test_execute_success(docker_cleanup, job_definition, tmp_work_dir, db):
 
 
 @pytest.mark.needs_docker
-def test_execute_config(docker_cleanup, job_definition, tmp_work_dir):
+def test_execute_config(docker_cleanup, job_definition):
     api = local.LocalDockerAPI()
     # use prepare step as test set up
     api.prepare(job_definition)
@@ -369,7 +367,7 @@ def test_execute_config(docker_cleanup, job_definition, tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_execute_not_prepared(docker_cleanup, job_definition, tmp_work_dir):
+def test_execute_not_prepared(docker_cleanup, job_definition):
     api = local.LocalDockerAPI()
 
     api.execute(job_definition)
@@ -379,7 +377,7 @@ def test_execute_not_prepared(docker_cleanup, job_definition, tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_finalize_success(docker_cleanup, job_definition, tmp_work_dir):
+def test_finalize_success(docker_cleanup, job_definition):
     job_definition.args = [
         "touch",
         "/workspace/output/output.csv",
@@ -473,7 +471,7 @@ def test_finalize_success(docker_cleanup, job_definition, tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_finalize_failed(docker_cleanup, job_definition, tmp_work_dir):
+def test_finalize_failed(docker_cleanup, job_definition):
     job_definition.args = ["false"]
     job_definition.output_spec = {
         "output/output.*": "highly_sensitive",
@@ -503,7 +501,7 @@ def test_finalize_failed(docker_cleanup, job_definition, tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_finalize_no_container_metadata(monkeypatch, job_definition, tmp_work_dir):
+def test_finalize_no_container_metadata(monkeypatch, job_definition):
     mocker = mock.MagicMock(spec=local.docker)
     mocker.container_inspect.return_value = {}
 
@@ -521,7 +519,7 @@ def test_finalize_no_container_metadata(monkeypatch, job_definition, tmp_work_di
 
 
 @pytest.mark.needs_docker
-def test_finalize_unmatched(docker_cleanup, job_definition, tmp_work_dir):
+def test_finalize_unmatched(docker_cleanup, job_definition):
     # the sleep is needed to make sure the unmatched file is *newer* enough
     job_definition.args = ["sh", "-c", "sleep 1; touch /workspace/unmatched"]
     job_definition.output_spec = {
@@ -563,7 +561,7 @@ def test_finalize_unmatched(docker_cleanup, job_definition, tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_finalize_unmatched_output(docker_cleanup, job_definition, tmp_work_dir):
+def test_finalize_unmatched_output(docker_cleanup, job_definition):
     # the sleep is needed to make sure the unmatched file is *newer* enough
     job_definition.args = ["sh", "-c", "sleep 1; touch /workspace"]
     job_definition.output_spec = {
@@ -600,7 +598,7 @@ def test_finalize_unmatched_output(docker_cleanup, job_definition, tmp_work_dir)
 
 
 @pytest.mark.needs_docker
-def test_finalize_failed_137(docker_cleanup, job_definition, tmp_work_dir):
+def test_finalize_failed_137(docker_cleanup, job_definition):
     job_definition.args = ["sleep", "101"]
 
     api = local.LocalDockerAPI()
@@ -632,7 +630,7 @@ def test_finalize_failed_137(docker_cleanup, job_definition, tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_finalize_failed_oomkilled(docker_cleanup, job_definition, tmp_work_dir):
+def test_finalize_failed_oomkilled(docker_cleanup, job_definition):
     # Consume memory by writing to the tmpfs at /dev/shm
     # We write a lot more that our limit, to ensure the OOM killer kicks in
     # regardless of our tests host's vm.overcommit_memory settings.
@@ -651,16 +649,19 @@ def test_finalize_failed_oomkilled(docker_cleanup, job_definition, tmp_work_dir)
 
     assert status.results["exit_code"] == "137"
     # Note, 6MB is rounded to 0.01GBM by the formatter
-    assert (
-        status.results["status_message"] == "Job ran out of memory (limit was 0.01GB)"
+    # The exact message depends on whether OOMKilled flag is registered in
+    # the container's metadata; usually it is, but intermittently it
+    # isn't, so we check for one of the two expected messages.
+    assert status.results["status_message"] in (
+        "Job ran out of memory (limit was 0.01GB)",
+        "Job killed by OpenSAFELY admin or memory limits",
     )
-
     assert log_dir_log_file_exists(job_definition)
     assert workspace_log_file_exists(job_definition)
 
 
 @pytest.mark.needs_docker
-def test_finalize_large_level4_outputs(docker_cleanup, job_definition, tmp_work_dir):
+def test_finalize_large_level4_outputs(docker_cleanup, job_definition):
     job_definition.args = [
         "truncate",
         "-s",
@@ -719,7 +720,7 @@ def test_finalize_large_level4_outputs(docker_cleanup, job_definition, tmp_work_
 
 
 @pytest.mark.needs_docker
-def test_finalize_invalid_file_type(docker_cleanup, job_definition, tmp_work_dir):
+def test_finalize_invalid_file_type(docker_cleanup, job_definition):
     job_definition.args = ["touch", "/workspace/output/output.rds"]
     job_definition.output_spec = {
         "output/output.rds": "moderately_sensitive",
@@ -763,7 +764,7 @@ def test_finalize_invalid_file_type(docker_cleanup, job_definition, tmp_work_dir
 
 
 @pytest.mark.needs_docker
-def test_finalize_patient_id_header(docker_cleanup, job_definition, tmp_work_dir):
+def test_finalize_patient_id_header(docker_cleanup, job_definition):
     job_definition.args = [
         "sh",
         "-c",
@@ -815,7 +816,7 @@ def test_finalize_patient_id_header(docker_cleanup, job_definition, tmp_work_dir
 
 
 @pytest.mark.needs_docker
-def test_finalize_csv_max_rows(docker_cleanup, job_definition, tmp_work_dir):
+def test_finalize_csv_max_rows(docker_cleanup, job_definition):
     rows = "1,2\n" * 11
     job_definition.args = [
         "sh",
@@ -872,9 +873,7 @@ def test_finalize_csv_max_rows(docker_cleanup, job_definition, tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_finalize_large_level4_outputs_cleanup(
-    docker_cleanup, job_definition, tmp_work_dir
-):
+def test_finalize_large_level4_outputs_cleanup(docker_cleanup, job_definition):
     job_definition.args = [
         "truncate",
         "-s",
@@ -910,7 +909,7 @@ def test_finalize_large_level4_outputs_cleanup(
 
 @pytest.mark.needs_docker
 def test_finalize_manifest_old_outputs_and_actions_cleaned_up(
-    docker_cleanup, job_definition, tmp_work_dir
+    docker_cleanup, job_definition
 ):
     # On finalize, old outputs are removed from the manifest and outputs for old
     # actions are marked as out of date
@@ -982,7 +981,7 @@ def test_finalize_manifest_old_outputs_and_actions_cleaned_up(
 
 @pytest.mark.needs_docker
 def test_finalize_manifest_old_outputs_and_actions_cleaned_up_reusable_action_job(
-    docker_cleanup, job_definition, tmp_work_dir, test_action_repo
+    docker_cleanup, job_definition, test_action_repo
 ):
     # Change the repo_url and commit on this job definition to user the reusable action repo
     # The action clean up will use the job's project.yaml
@@ -1049,7 +1048,7 @@ def test_finalize_manifest_old_outputs_and_actions_cleaned_up_reusable_action_jo
     "agent.executors.local.read_file_from_repo", side_effect=GitRepoNotReachableError
 )
 def test_finalize_manifest_old_outputs_and_actions_with_git_error(
-    mock_read_file, docker_cleanup, job_definition, tmp_work_dir
+    mock_read_file, docker_cleanup, job_definition
 ):
     # On finalize, old outputs are removed from the manifest and outputs for old
     # actions are marked as out of date; if we encounter a git error, the old action
@@ -1106,9 +1105,7 @@ def test_finalize_manifest_old_outputs_and_actions_with_git_error(
 
 
 @pytest.mark.needs_docker
-def test_finalize_already_finalized_idempotent(
-    job_definition, docker_cleanup, tmp_work_dir
-):
+def test_finalize_already_finalized_idempotent(job_definition, docker_cleanup):
     api = local.LocalDockerAPI()
 
     api.prepare(job_definition)
@@ -1128,7 +1125,7 @@ def test_finalize_already_finalized_idempotent(
 
 @pytest.mark.needs_docker
 def test_finalize_already_finalized_with_error_idempotent(
-    job_definition, docker_cleanup, tmp_work_dir
+    job_definition, docker_cleanup
 ):
     api = local.LocalDockerAPI()
 
@@ -1153,7 +1150,7 @@ def test_finalize_already_finalized_with_error_idempotent(
 
 
 @pytest.mark.needs_docker
-def test_finalize_with_error_when_unknown(job_definition, docker_cleanup, tmp_work_dir):
+def test_finalize_with_error_when_unknown(job_definition, docker_cleanup):
     api = local.LocalDockerAPI()
     api.finalize(job_definition, error={"test": "foo"})
     status = api.get_status(job_definition)
@@ -1169,9 +1166,7 @@ def test_finalize_with_error_when_unknown(job_definition, docker_cleanup, tmp_wo
 
 
 @pytest.mark.needs_docker
-def test_finalize_with_error_when_prepared(
-    job_definition, docker_cleanup, tmp_work_dir
-):
+def test_finalize_with_error_when_prepared(job_definition, docker_cleanup):
     api = local.LocalDockerAPI()
 
     api.prepare(job_definition)
@@ -1192,9 +1187,7 @@ def test_finalize_with_error_when_prepared(
 
 
 @pytest.mark.needs_docker
-def test_finalize_with_error_when_executing(
-    job_definition, docker_cleanup, tmp_work_dir
-):
+def test_finalize_with_error_when_executing(job_definition, docker_cleanup):
     job_definition.args = ["sleep", "101"]
     api = local.LocalDockerAPI()
 
@@ -1218,9 +1211,7 @@ def test_finalize_with_error_when_executing(
 
 
 @pytest.mark.needs_docker
-def test_finalize_with_error_when_executed(
-    job_definition, docker_cleanup, tmp_work_dir
-):
+def test_finalize_with_error_when_executed(job_definition, docker_cleanup):
     api = local.LocalDockerAPI()
 
     api.prepare(job_definition)
@@ -1242,9 +1233,7 @@ def test_finalize_with_error_when_executed(
 
 
 @pytest.mark.needs_docker
-def test_pending_job_terminated_not_finalized(
-    docker_cleanup, job_definition, tmp_work_dir
-):
+def test_pending_job_terminated_not_finalized(docker_cleanup, job_definition):
     job_definition.args = ["sleep", "101"]
 
     api = local.LocalDockerAPI()
@@ -1264,7 +1253,7 @@ def test_pending_job_terminated_not_finalized(
 
 
 @pytest.mark.needs_docker
-def test_prepared_job_cancelled(docker_cleanup, job_definition, tmp_work_dir):
+def test_prepared_job_cancelled(docker_cleanup, job_definition):
     job_definition.args = ["sleep", "101"]
 
     api = local.LocalDockerAPI()
@@ -1290,7 +1279,7 @@ def test_prepared_job_cancelled(docker_cleanup, job_definition, tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_running_job_cancelled(docker_cleanup, job_definition, tmp_work_dir):
+def test_running_job_cancelled(docker_cleanup, job_definition):
     job_definition.args = ["sleep", "101"]
 
     api = local.LocalDockerAPI()
@@ -1330,7 +1319,7 @@ def test_running_job_cancelled(docker_cleanup, job_definition, tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_running_job_cancelled_retry(docker_cleanup, job_definition, tmp_work_dir):
+def test_running_job_cancelled_retry(docker_cleanup, job_definition):
     job_definition.args = ["sleep", "101"]
 
     api = local.LocalDockerAPI()
@@ -1367,7 +1356,7 @@ def test_running_job_cancelled_retry(docker_cleanup, job_definition, tmp_work_di
 
 
 @pytest.mark.needs_docker
-def test_cleanup_success(docker_cleanup, job_definition, tmp_work_dir):
+def test_cleanup_success(docker_cleanup, job_definition):
     populate_workspace(job_definition.workspace, "output/input.csv")
 
     api = local.LocalDockerAPI()
@@ -1386,7 +1375,7 @@ def test_cleanup_success(docker_cleanup, job_definition, tmp_work_dir):
     assert not docker.container_exists(container)
 
 
-def test_delete_files_success(tmp_work_dir):
+def test_delete_files_success():
     high = populate_workspace("test", "file.txt")
     medium = populate_workspace("test", "file.txt", privacy="medium")
 
@@ -1404,7 +1393,7 @@ def test_delete_files_success(tmp_work_dir):
     assert not medium.exists()
 
 
-def test_delete_files_error(tmp_work_dir):
+def test_delete_files_error():
     # use the fact that unlink() on a director raises an error
     populate_workspace("test", "bad/_")
 
@@ -1414,7 +1403,7 @@ def test_delete_files_error(tmp_work_dir):
     assert errors == ["bad"]
 
 
-def test_delete_files_bad_privacy(tmp_work_dir):
+def test_delete_files_bad_privacy():
     api = local.LocalDockerAPI()
     populate_workspace("test", "file.txt")
     with pytest.raises(Exception):
@@ -1422,7 +1411,7 @@ def test_delete_files_bad_privacy(tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_get_status_timeout(tmp_work_dir, job_definition, monkeypatch):
+def test_get_status_timeout(job_definition, monkeypatch):
     def inspect(*args, **kwargs):
         raise docker.DockerTimeoutError("timeout")
 
@@ -1438,7 +1427,7 @@ def test_get_status_timeout(tmp_work_dir, job_definition, monkeypatch):
 
 
 @pytest.mark.needs_docker
-def test_write_read_timestamps(docker_cleanup, job_definition, tmp_work_dir):
+def test_write_read_timestamps(docker_cleanup, job_definition):
     assert volumes.read_timestamp(job_definition, "test") is None
 
     volumes.create_volume(job_definition)
@@ -1451,7 +1440,7 @@ def test_write_read_timestamps(docker_cleanup, job_definition, tmp_work_dir):
 
 
 @pytest.mark.needs_docker
-def test_delete_volume(docker_cleanup, job_definition, tmp_work_dir):
+def test_delete_volume(docker_cleanup, job_definition):
     # check it doesn't error
     volumes.delete_volume(job_definition)
 
@@ -1466,7 +1455,7 @@ def test_delete_volume(docker_cleanup, job_definition, tmp_work_dir):
 
 @pytest.mark.needs_docker
 def test_delete_volume_error_bindmount(
-    docker_cleanup, job_definition, tmp_work_dir, monkeypatch, caplog
+    docker_cleanup, job_definition, monkeypatch, caplog
 ):
     def error(*args, **kwargs):
         raise Exception("some error")

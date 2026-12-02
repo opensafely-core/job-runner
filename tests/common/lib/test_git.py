@@ -53,7 +53,7 @@ def test_git_run_handles_errors(monkeypatch):
 
 
 @pytest.mark.slow_test
-def test_read_file_from_repo(tmp_work_dir):
+def test_read_file_from_repo():
     output = read_file_from_repo(
         "https://github.com/opensafely-core/test-public-repository.git",
         "c1ef0e676ec448b0a49e0073db364f36f6d6d078",
@@ -63,7 +63,7 @@ def test_read_file_from_repo(tmp_work_dir):
 
 
 @pytest.mark.slow_test
-def test_checkout_commit(tmp_work_dir, tmp_path):
+def test_checkout_commit(tmp_path):
     target_dir = tmp_path / "files"
     checkout_commit(
         "https://github.com/opensafely-core/test-public-repository.git",
@@ -74,7 +74,7 @@ def test_checkout_commit(tmp_work_dir, tmp_path):
 
 
 @pytest.mark.slow_test
-def test_get_sha_from_remote_ref(tmp_work_dir):
+def test_get_sha_from_remote_ref():
     sha = get_sha_from_remote_ref(
         "https://github.com/opensafely-core/test-public-repository.git",
         "test-tag-dont-delete",
@@ -92,7 +92,7 @@ def test_get_sha_from_remote_ref_annotated_tag():
 
 
 @pytest.mark.slow_test
-def test_get_sha_from_remote_ref_missing_ref(tmp_work_dir):
+def test_get_sha_from_remote_ref_missing_ref():
     with pytest.raises(GitUnknownRefError):
         get_sha_from_remote_ref(
             "https://github.com/opensafely-core/test-public-repository.git",
@@ -101,7 +101,7 @@ def test_get_sha_from_remote_ref_missing_ref(tmp_work_dir):
 
 
 @pytest.mark.slow_test
-def test_get_sha_from_remote_ref_missing_repo(tmp_work_dir):
+def test_get_sha_from_remote_ref_missing_repo():
     with pytest.raises(GitRepoNotReachableError):
         get_sha_from_remote_ref(
             "https://github.com/opensafely-core/no-such-repo.git", "main"
@@ -109,7 +109,7 @@ def test_get_sha_from_remote_ref_missing_repo(tmp_work_dir):
 
 
 @pytest.mark.slow_test
-def test_commit_reachable_from_ref(tmp_work_dir):
+def test_commit_reachable_from_ref():
     is_reachable_good = commit_reachable_from_ref(
         "https://github.com/opensafely-core/test-public-repository.git",
         "029a6ff81cb0ab878de24c12bc690969163c5c9e",
@@ -133,7 +133,7 @@ def test_commit_reachable_from_ref(tmp_work_dir):
     reason="No access token in environment",
 )
 @pytest.mark.slow_test
-def test_read_file_from_private_repo(tmp_work_dir):
+def test_read_file_from_private_repo():
     output = read_file_from_repo(
         "https://github.com/opensafely/test-repository.git",
         "d7fe87ab5d6dc97222c4a9dbf7c0fe40fc108c8f",
@@ -147,7 +147,7 @@ def test_read_file_from_private_repo(tmp_work_dir):
     reason="No access token in environment",
 )
 @pytest.mark.slow_test
-def test_get_sha_from_remote_ref_private(tmp_work_dir):
+def test_get_sha_from_remote_ref_private():
     sha = get_sha_from_remote_ref(
         "https://github.com/opensafely/test-repository", "v1.0"
     )
@@ -158,7 +158,7 @@ def test_get_sha_from_remote_ref_private(tmp_work_dir):
 # over HTTPS. This makes them faster, though obviously less complete.
 
 
-def test_read_file_from_repo_local(tmp_work_dir):
+def test_read_file_from_repo_local():
     output = read_file_from_repo(
         REPO_FIXTURE,
         "891bc700d6bb79f500b0d44952a1ed737d806dad",
@@ -167,7 +167,7 @@ def test_read_file_from_repo_local(tmp_work_dir):
     assert output.startswith(b"version: '5.0'")
 
 
-def test_read_file_from_repo_local_does_not_exist(tmp_work_dir):
+def test_read_file_from_repo_local_does_not_exist():
     with pytest.raises(GitFileNotFoundError, match="File 'unknown.yaml' not found"):
         read_file_from_repo(
             REPO_FIXTURE,
@@ -176,7 +176,7 @@ def test_read_file_from_repo_local_does_not_exist(tmp_work_dir):
         )
 
 
-def test_checkout_commit_local(tmp_work_dir, tmp_path):
+def test_checkout_commit_local(tmp_path):
     target_dir = tmp_path / "files"
     checkout_commit(
         REPO_FIXTURE,
@@ -186,17 +186,17 @@ def test_checkout_commit_local(tmp_work_dir, tmp_path):
     assert [f.name for f in target_dir.iterdir()] == ["project.yaml"]
 
 
-def test_get_sha_from_remote_ref_local(tmp_work_dir):
+def test_get_sha_from_remote_ref_local():
     sha = get_sha_from_remote_ref(REPO_FIXTURE, "v1")
     assert sha == "43750b82cc18f01e05038f1fe89f65614184eb5a"
 
 
-def test_get_sha_from_remote_ref_local_missing_ref(tmp_work_dir):
+def test_get_sha_from_remote_ref_local_missing_ref():
     with pytest.raises(GitUnknownRefError):
         get_sha_from_remote_ref(REPO_FIXTURE, "no-such-ref")
 
 
-def test_get_sha_from_remote_ref_local_missing_repo(tmp_work_dir):
+def test_get_sha_from_remote_ref_local_missing_repo():
     MISSING_REPO = REPO_FIXTURE + "-no-such-repo"
     with pytest.raises(GitRepoNotReachableError):
         get_sha_from_remote_ref(MISSING_REPO, "v1")

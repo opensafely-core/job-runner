@@ -21,7 +21,7 @@ from tests.factories import (
 )
 
 
-def test_add_job(monkeypatch, tmp_work_dir, db, test_repo):
+def test_add_job(monkeypatch, db, test_repo):
     assert not database.exists_where(Job)
     call_command("add_job", str(test_repo.path), "generate_dataset", backend="test")
 

@@ -70,7 +70,7 @@ def test_opensafely_pipeline_fastparser_available():
     )
 
 
-def test_adding_job_creates_dependencies(tmp_work_dir):
+def test_adding_job_creates_dependencies(db):
     create_jobs_with_project_file(
         make_create_request(action="analyse_data"), TEST_PROJECT
     )
@@ -84,7 +84,7 @@ def test_adding_job_creates_dependencies(tmp_work_dir):
     assert generate_job.wait_for_job_ids == []
 
 
-def test_existing_active_jobs_are_picked_up_when_checking_dependencies(tmp_work_dir):
+def test_existing_active_jobs_are_picked_up_when_checking_dependencies(db):
     create_jobs_with_project_file(
         make_create_request(action="prepare_data_1"), TEST_PROJECT
     )
@@ -103,7 +103,7 @@ def test_existing_active_jobs_are_picked_up_when_checking_dependencies(tmp_work_
 
 
 def test_existing_active_jobs_for_other_backends_are_ignored_when_checking_dependencies(
-    tmp_work_dir, monkeypatch
+    db, monkeypatch
 ):
     monkeypatch.setattr("common.config.BACKENDS", ["foo", "bar"])
     # Schedule the same job on 2 backends
@@ -134,7 +134,7 @@ def test_existing_active_jobs_for_other_backends_are_ignored_when_checking_depen
         assert set(analyse_job.wait_for_job_ids) == {prepare_1_job.id, prepare_2_job.id}
 
 
-def test_existing_succeeded_jobs_are_picked_up_when_checking_dependencies(tmp_work_dir):
+def test_existing_succeeded_jobs_are_picked_up_when_checking_dependencies(db):
     create_jobs_with_project_file(
         make_create_request(action="prepare_data_1"), TEST_PROJECT
     )
@@ -157,7 +157,7 @@ def test_existing_succeeded_jobs_are_picked_up_when_checking_dependencies(tmp_wo
 
 
 def test_existing_cancelled_jobs_are_ignored_up_when_checking_dependencies(
-    tmp_work_dir,
+    db,
 ):
     create_jobs_with_project_file(
         make_create_request(action="generate_dataset"), TEST_PROJECT
@@ -179,7 +179,7 @@ def test_existing_cancelled_jobs_are_ignored_up_when_checking_dependencies(
     assert prepare_job.wait_for_job_ids[0] == new_generate_job.id
 
 
-def test_run_all_ignores_failed_actions_that_have_been_removed(tmp_work_dir):
+def test_run_all_ignores_failed_actions_that_have_been_removed(db):
     # Long ago there was an useless action that failed and then was rightly expunged from the study pipeline
     obsolete_action_def = """
   obsolete_action:
@@ -319,7 +319,7 @@ def make_create_request(action=None, actions=None, **kwargs):
     return rap_create_request
 
 
-def test_create_jobs_already_requested(db, tmp_work_dir):
+def test_create_jobs_already_requested(db):
     create_jobs_with_project_file(
         make_create_request(action="analyse_data"), TEST_PROJECT
     )
@@ -330,7 +330,7 @@ def test_create_jobs_already_requested(db, tmp_work_dir):
         )
 
 
-def test_create_jobs_already_succeeded_is_rerun(db, tmp_work_dir):
+def test_create_jobs_already_succeeded_is_rerun(db):
     create_jobs_with_project_file(
         make_create_request(action="prepare_data_1"), TEST_PROJECT
     )
@@ -347,7 +347,7 @@ def test_create_jobs_already_succeeded_is_rerun(db, tmp_work_dir):
     assert len(prepare_1_jobs) == 2
 
 
-def test_create_jobs_force_run_dependencies(db, tmp_work_dir):
+def test_create_jobs_force_run_dependencies(db):
     create_jobs_with_project_file(
         make_create_request(action="prepare_data_1"), TEST_PROJECT
     )
@@ -365,7 +365,7 @@ def test_create_jobs_force_run_dependencies(db, tmp_work_dir):
     assert len(prepare_1_jobs) == 2
 
 
-def test_create_jobs_reruns_failed_dependencies(db, tmp_work_dir):
+def test_create_jobs_reruns_failed_dependencies(db):
     create_jobs_with_project_file(
         make_create_request(action="prepare_data_1"), TEST_PROJECT
     )
@@ -388,7 +388,7 @@ def create_jobs_with_project_file(rap_create_request, project_file):
         return create_jobs(rap_create_request)
 
 
-def test_create_jobs_tracing(db, tmp_work_dir):
+def test_create_jobs_tracing(db):
     assert count_where(Job) == 0
 
     with mock.patch.object(
@@ -416,9 +416,7 @@ def test_create_jobs_tracing(db, tmp_work_dir):
     "requested_action,expect_error",
     [("generate_dataset", True), ("analyse_data", True), ("standalone_action", False)],
 )
-def test_create_jobs_with_out_of_date_codelists(
-    tmp_work_dir, requested_action, expect_error
-):
+def test_create_jobs_with_out_of_date_codelists(db, requested_action, expect_error):
     project = TEST_PROJECT + (
         """
   standalone_action:
@@ -445,7 +443,7 @@ def test_create_jobs_with_out_of_date_codelists(
         assert create_jobs_with_project_file(rap_create_request, project) == 1
 
 
-def test_create_non_db_job_with_analysis_scope(tmp_work_dir):
+def test_create_non_db_job_with_analysis_scope(db):
     create_rap_request = make_create_request(action="analyse_data")
     create_jobs_with_project_file(create_rap_request, TEST_PROJECT)
     job = find_one(Job, action="analyse_data")
@@ -465,7 +463,7 @@ def test_create_non_db_job_with_analysis_scope(tmp_work_dir):
     ],
 )
 def test_create_db_job_with_dataset_permissions(
-    tmp_work_dir,
+    db,
     rap_api_analysis_scope,
     project,
     expected_job_analysis_scope,
@@ -501,7 +499,7 @@ def test_create_db_job_with_dataset_permissions(
     ],
 )
 def test_create_db_job_with_component_access(
-    tmp_work_dir,
+    db,
     monkeypatch,
     rap_api_analysis_scope,
     project,
