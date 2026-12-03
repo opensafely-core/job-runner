@@ -30,8 +30,8 @@
 # They can be overridden by setting the values in docker/.env. They
 # are used in FROM lines, so need to be declared globally and have defaults
 # set.
-ARG UBUNTU_VERSION=24.04@sha256:b18a40908d0de1f815bd33ced896850576f9f633d94a369e582842d872996384
-ARG UV_VERSION=0.13@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+ARG UBUNTU_VERSION=24.04@sha256:59d498c358192e2c33060539c978ffc86d6725c55bdb0976eb0e64f8ae8debca
+ARG UV_VERSION=0.13@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
 
 # DL3007 ignored because base-docker we specifically always want to build on
 # the latest base image, by design.
