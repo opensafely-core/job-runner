@@ -106,7 +106,7 @@ dev = [
     "pytest-responses<=0.6.0",
     # Note: pytest is pinned in renovate.json5 until there is a new release of xdist
     "pytest-xdist<=3.8.0",
-    "ruff<=0.17.5",
+    "ruff<=0.17.6",
     # OpenAPI tools
-    "schemathesis<=4.33.4",
+    "schemathesis<=4.34.2",
 ]
