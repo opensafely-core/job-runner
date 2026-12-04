@@ -188,7 +188,7 @@ def test_ehrql_telemetry_main_non_ehrql_job(tmp_path):
         ehrql_telemetry.main(["dataset", str(tmp_path)])
 
 
-ehrql_log = """
+ehrql_dataset_log = """
 2025-07-01T16:56:30.687958737Z [info   ] Compiling dataset definition from analysis/dataset_definition/dataset_definition_vax.py
 2025-07-01T16:56:46.227330349Z [info   ] Generating dataset
 2025-07-01T16:57:00.993809188Z [info   ] Running query 001 / 331
@@ -214,17 +214,104 @@ ehrql_log = """
 2025-07-01T16:57:01.010240821Z [info   ] 0 seconds: exec_cpu_ms=3 exec_elapsed_ms=3 exec_cpu_ratio=1.0 parse_cpu_ms=0 parse_elapsed_ms=0 query_id=query 001 / 331
 """
 
+ehrql_measures_log_old = """
+2026-12-03T15:00:00.000000000Z [info   ] Compiling measure definitions from measures.py
+2026-12-03T15:00:01.000000000Z [info   ] Generating measures data
+2026-12-03T15:00:02.000000000Z [info   ] Running query 001 / 002
+2026-12-03T15:00:03.000000000Z [info   ] SQL:
+2026-12-03T15:00:04.000000000Z           CREATE TABLE #tmp_1 (patient_id BIGINT)
+2026-12-03T15:00:05.000000000Z [info   ] Finished running query 001 / 002 (duration=0.01)
+2026-12-03T15:00:05.000000000Z
+2026-12-03T15:00:05.000000000Z
+2026-12-03T15:00:06.000000000Z [info   ] Running query 001 / 002
+2026-12-03T15:00:07.000000000Z [info   ] SQL:
+2026-12-03T15:00:08.000000000Z           CREATE TABLE #tmp_2 (patient_id BIGINT)
+2026-12-03T15:00:09.000000000Z [info   ] Finished running query 001 / 002 (duration=0.01)
+"""
+
+ehrql_measures_log_new = """
+2025-07-01T16:56:30.687958737Z [info   ] Compiling measure definitions from measures.py
+2025-07-01T16:56:55.687958737Z [info   ] Generating measures data
+2025-07-01T16:57:00.687958737Z [info   ] Calculating measures: 2 measure group(s); 2 total iterations
+2025-07-01T16:57:01.687958737Z [info   ] Starting iteration 1 / 2; group 1 / 2; interval 1 / 1; start 2020-01-01; end 2020-01-31
+2025-07-01T16:57:02.687958737Z [info   ] Running query 001 / 002
+2025-07-01T16:57:03.687958737Z [info   ] SQL:
+2025-07-01T16:57:03.687958737Z           CREATE TABLE #tmp_1 (patient_id BIGINT)
+2025-07-01T16:57:04.687958737Z [info   ] Finished running query 001 / 002 (duration=0.01)
+2025-07-01T16:57:04.687958737Z
+2025-07-01T16:57:04.687958737Z
+2025-07-01T16:57:05.687958737Z [info   ] Fetching results from query 002 / 002
+2025-07-01T16:57:06.687958737Z [info   ] SQL:
+2025-07-01T16:57:06.687958737Z           SELECT sum(#tmp_1.column_0) AS den FROM #tmp_1
+2025-07-01T16:57:07.687958737Z [info   ] Finished fetching results from query 002 / 002 (duration=0.01)
+2025-07-01T16:57:07.687958737Z
+2025-07-01T16:57:07.687958737Z
+2025-07-01T16:57:08.687958737Z [info   ] Finished iteration 1 / 2; group 1 / 2; interval 1 / 1; start 2020-01-01; end 2020-01-31; total time 13.0s
+2025-07-01T16:57:09.687958737Z [info   ] Projected completion: 2026-12-03T15:00:30+00:00
+2025-07-01T16:57:09.687958737Z
+2025-07-01T16:57:09.687958737Z
+2025-07-01T16:57:10.687958737Z [info   ] Starting iteration 2 / 2; group 2 / 2; interval 1 / 1; start 2020-01-01; end 2020-01-31
+2025-07-01T16:57:11.687958737Z [info   ] Running query 001 / 002
+2025-07-01T16:57:12.687958737Z [info   ] SQL:
+2025-07-01T16:57:12.687958737Z           CREATE TABLE #tmp_2 (patient_id BIGINT)
+2025-07-01T16:57:13.687958737Z [info   ] Finished running query 001 / 002 (duration=0.01)
+2025-07-01T16:57:13.687958737Z
+2025-07-01T16:57:13.687958737Z
+2025-07-01T16:57:14.687958737Z [info   ] Fetching results from query 002 / 002
+2025-07-01T16:57:15.687958737Z [info   ] SQL:
+2025-07-01T16:57:15.687958737Z           SELECT sum(#tmp_2.column_0) AS den FROM #tmp_2
+2025-07-01T16:57:16.687958737Z [info   ] Finished fetching results from query 002 / 002 (duration=0.01)
+2025-07-01T16:57:16.687958737Z
+2025-07-01T16:57:16.687958737Z
+2025-07-01T16:57:17.687958737Z [info   ] Finished iteration 2 / 2; group 2 / 2; interval 1 / 1; start 2020-01-01; end 2020-01-31; total time 13.0s
+"""
+
 
 # this is not run by CI by default, as it is slow and brittle, hence the no-cover
 # run manually with just test -o python_functions=manual_test
 def manual_test_convert_ehrql_logs(tmp_path):  # pragma: nocover
-    logfile = tmp_path / "logs.txt"
-    logfile.write_text(ehrql_log)
+    dataset_logfile = tmp_path / "dataset_logs.txt"
+    dataset_logfile.write_text(ehrql_dataset_log)
 
-    lines = ehrql_telemetry.convert_ehrql_logs(logfile)
-    assert len(lines) == 1
-    data = json.loads(lines[0])
-    assert "name" in data
-    assert "start" in data
-    assert "end" in data
-    assert "attributes" in data
+    lines = ehrql_telemetry.convert_ehrql_logs(dataset_logfile)
+    assert len(lines) == 2
+    data = [json.loads(line) for line in lines]
+    assert data[0]["name"] == "compile"
+    assert data[1]["name"] == "select_into"
+
+    for line_data in data:
+        assert "start" in line_data
+        assert "end" in line_data
+        assert "attributes" in line_data
+
+    old_measures_logfile = tmp_path / "measures_logs.txt"
+    old_measures_logfile.write_text(ehrql_measures_log_old)
+
+    lines = ehrql_telemetry.convert_ehrql_logs(old_measures_logfile)
+    assert len(lines) == 3
+    data = [json.loads(line) for line in lines]
+    assert data[0]["name"] == "compile"
+    assert data[1]["name"] == "create_table"
+    assert data[2]["name"] == "create_table"
+
+    for line_data in data:
+        assert "start" in line_data
+        assert "end" in line_data
+        assert "attributes" in line_data
+
+    measures_logfile = tmp_path / "measures_logs.txt"
+    measures_logfile.write_text(ehrql_measures_log_new)
+
+    lines = ehrql_telemetry.convert_ehrql_logs(measures_logfile)
+    assert len(lines) == 5
+    data = [json.loads(line) for line in lines]
+    assert data[0]["name"] == "compile"
+    assert data[1]["name"] == "create_table"
+    assert data[2]["name"] == "fetch"
+    assert data[3]["name"] == "create_table"
+    assert data[4]["name"] == "fetch"
+
+    for line_data in data:
+        assert "start" in line_data
+        assert "end" in line_data
+        assert "attributes" in line_data
