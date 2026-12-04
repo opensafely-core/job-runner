@@ -116,6 +116,37 @@ def test_ehrql_telemetry_run_with_events():
     assert event.attributes == exc_event["attributes"]
 
 
+def test_ehrql_telemetry_run_with_nested_spans():
+    meta = metadata()
+    logs = [
+        logdata(name="compile"),
+        {**logdata(name="iteration_1"), "id": "iteration.1"},
+        {**logdata(name="query_1"), "parent_id": "iteration.1"},
+        {**logdata(name="fetch_1"), "parent_id": "iteration.1"},
+        {**logdata(name="iteration_2"), "id": "iteration.2"},
+        {**logdata(name="query_2"), "parent_id": "iteration.2"},
+        # a parent_id with no matching record falls back to the root span
+        {**logdata(name="orphan"), "parent_id": "iteration.3"},
+    ]
+    ehrql_telemetry.run(meta, logs)
+    span_names = {span.name: span for span in get_trace()}
+    assert len(span_names) == 8
+
+    root = span_names["ehrql.foo"]
+    assert root.parent is None
+
+    # root spans
+    for name in ["compile", "iteration_1", "iteration_2", "orphan"]:
+        assert span_names[name].parent.span_id == root.context.span_id
+    # iteration_1 spans
+    for name in ["query_1", "fetch_1"]:
+        assert (
+            span_names[name].parent.span_id == span_names["iteration_1"].context.span_id
+        )
+    # iteration_2 span
+    assert span_names[name].parent.span_id == span_names["iteration_2"].context.span_id
+
+
 def test_ehrql_telemetry_main_with_dir(tmp_path, monkeypatch):
     metadata_path = tmp_path / "metadata.json"
     metadata_path.write_text(json.dumps(metadata()))
@@ -303,13 +334,19 @@ def manual_test_convert_ehrql_logs(tmp_path):  # pragma: nocover
     measures_logfile.write_text(ehrql_measures_log_new)
 
     lines = ehrql_telemetry.convert_ehrql_logs(measures_logfile)
-    assert len(lines) == 5
+    assert len(lines) == 7
     data = [json.loads(line) for line in lines]
-    assert data[0]["name"] == "compile"
-    assert data[1]["name"] == "create_table"
-    assert data[2]["name"] == "fetch"
-    assert data[3]["name"] == "create_table"
-    assert data[4]["name"] == "fetch"
+    # Each iteration is emitted before the queries run within it, which
+    # reference it by parent_id
+    assert [(d["name"], d.get("id"), d.get("parent_id")) for d in data] == [
+        ("compile", None, None),
+        ("measures_iteration", "iteration.1", None),
+        ("create_table", None, "iteration.1"),
+        ("fetch", None, "iteration.1"),
+        ("measures_iteration", "iteration.2", None),
+        ("create_table", None, "iteration.2"),
+        ("fetch", None, "iteration.2"),
+    ]
 
     for line_data in data:
         assert "start" in line_data

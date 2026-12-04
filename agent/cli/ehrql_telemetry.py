@@ -86,8 +86,15 @@ def trace_queries(queries, span_name, start_time_ns, end_time_ns, attrs):
     ctx = trace.set_span_in_context(root)
     token = context.attach(ctx)
 
+    # Some records (e.g. measures iterations) have an id, and are followed by records
+    # with a matching parent_id; track them so we can nest the children inside the
+    # parent spans. Records without a (known) parent are nested inside the root span.
+    spans_by_id = {}
     for query in queries:
-        emit(tracer, attrs, query, end_time_ns)
+        parent = spans_by_id.get(query.get("parent_id"))
+        span = emit(tracer, attrs, query, end_time_ns, parent)
+        if query.get("id"):
+            spans_by_id[query["id"]] = span
 
     root.end(end_time=end_time_ns)
     context.detach(token)
@@ -142,13 +149,17 @@ def get_attrs(metadata):
     }
 
 
-def emit(tracer, job_attrs, query, end_time_ns):
+def emit(tracer, job_attrs, query, end_time_ns, parent=None):
     name = query["name"]
     start_time_ns = docker_datestr_to_ns(query["start"])
     if query["end"]:
         end_time_ns = docker_datestr_to_ns(query["end"])
     attrs = job_attrs | query["attributes"]
-    span = tracer.start_span(name, start_time=start_time_ns, attributes=attrs)
+    # With no parent, the span is created in the current context (i.e. the root span)
+    ctx = trace.set_span_in_context(parent) if parent else None
+    span = tracer.start_span(
+        name, context=ctx, start_time=start_time_ns, attributes=attrs
+    )
     for event in query.get("events", ()):
         span.add_event(
             event["name"],
@@ -156,6 +167,7 @@ def emit(tracer, job_attrs, query, end_time_ns):
             attributes=event["attributes"],
         )
     span.end(end_time_ns)
+    return span
 
 
 if __name__ == "__main__":
