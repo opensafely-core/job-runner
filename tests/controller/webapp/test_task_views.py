@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from django.http import JsonResponse
 from django.urls import reverse
 
+from common.tracing import setup_default_tracing
 from controller.lib import database
 from controller.models import Task
 from controller.queries import get_flag_value
@@ -13,12 +14,6 @@ from tests.factories import (
     canceljob_db_task_factory,
     runjob_db_task_factory,
 )
-
-
-def setup_auto_tracing():
-    from opentelemetry.instrumentation.auto_instrumentation import (  # noqa: F401
-        sitecustomize,
-    )
 
 
 def test_controller_returns_get_request_method(client):
@@ -220,7 +215,7 @@ def test_active_tasks_view_tracing(db, client, monkeypatch):
     monkeypatch.setattr("controller.config.JOB_SERVER_TOKENS", {"test": "test_token"})
     headers = {"Authorization": "test_token"}
 
-    setup_auto_tracing()
+    setup_default_tracing("test", set_global=False)
     client.get(reverse("active_tasks", args=("test",)), headers=headers)
     traces = get_trace()
     last_trace = traces[-1]
@@ -236,7 +231,7 @@ def test_update_task_view_tracing(db, client, monkeypatch):
     monkeypatch.setattr("controller.config.JOB_SERVER_TOKENS", {"test": "test_token"})
     headers = {"Authorization": "test_token"}
 
-    setup_auto_tracing()
+    setup_default_tracing("test", set_global=False)
     task = runjob_db_task_factory(backend="test")
 
     post_data = {

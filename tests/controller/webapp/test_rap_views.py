@@ -8,6 +8,7 @@ from django.urls import reverse
 from pipeline import load_pipeline
 
 from common.lib.git import read_file_from_repo
+from common.tracing import setup_default_tracing
 from controller.lib.database import find_one, find_where
 from controller.models import Job, State, StatusCode, timestamp_to_isoformat
 from controller.queries import set_flag
@@ -27,12 +28,6 @@ FIXTURES_PATH = Path(__file__).parent.parent.parent.resolve() / "fixtures"
 # use a fixed time for these tests
 TEST_TIME = time.time()
 TEST_DATESTR = timestamp_to_isoformat(TEST_TIME)
-
-
-def setup_auto_tracing():
-    from opentelemetry.instrumentation.auto_instrumentation import (  # noqa: F401
-        sitecustomize,
-    )
 
 
 @pytest.mark.parametrize(
@@ -219,7 +214,7 @@ def test_backends_status_view_tracing(db, client, monkeypatch):
         "controller.config.CLIENT_TOKENS", {"test_token": ["test", "foo"]}
     )
     headers = {"Authorization": "test_token"}
-    setup_auto_tracing()
+    setup_default_tracing("test", set_global=False)
     client.get(reverse("backends_status"), headers=headers)
 
     traces = get_trace()
@@ -872,7 +867,7 @@ def test_status_view_not_allowed_for_backend(db, client, monkeypatch):
 def test_status_view_tracing(db, client, monkeypatch):
     monkeypatch.setattr("controller.config.CLIENT_TOKENS", {"test_token": ["test"]})
     headers = {"Authorization": "test_token"}
-    setup_auto_tracing()
+    setup_default_tracing("test", set_global=False)
 
     job = job_factory(action="action1", backend="test")
 
@@ -905,7 +900,7 @@ def test_status_view_tracing_with_unexpected_rap_ids(db, client, monkeypatch):
     monkeypatch.setattr("common.config.BACKENDS", ["test", "test1"])
     monkeypatch.setattr("controller.config.CLIENT_TOKENS", {"test_token": ["test"]})
     headers = {"Authorization": "test_token"}
-    setup_auto_tracing()
+    setup_default_tracing("test", set_global=False)
 
     job1 = job_factory(action="action1", backend="test")
     job2 = job_factory(action="action1", backend="test")
