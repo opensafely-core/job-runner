@@ -223,4 +223,6 @@ PROJECTS_WITH_EHRQL_EVENT_LEVEL_ACCESS = {
     "recording-of-additional-prescription-information-in-opensafely",  # 207
     # https://jobs.opensafely.org/openpregnosis-longitudinal-expanding-and-validating-pregnancy-identification-algorithms/
     "openpregnosis-longitudinal-expanding-and-validating-pregnancy-identification-algorithms",  # POS-2026-3009
+    # https://jobs.opensafely.org/optimising-vaccine-evaluation-in-real-time-using-health-records-overture/
+    "optimising-vaccine-evaluation-in-real-time-using-health-records-overture",  # POS-2026-3019
 }
