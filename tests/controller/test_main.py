@@ -203,11 +203,96 @@ def test_handle_job_waiting_on_workers_by_backend(monkeypatch, db):
     pending_job2 = database.find_one(Job, id=pending_job2.id)
     assert pending_job2.state == State.RUNNING
 
+    job_spans = {
+        span.attributes["job.id"]: span.attributes
+        for span in get_trace("loop")
+        if span.name == "LOOP_JOB"
+    }
+    # Each job is on a different backend, so they are both 1 in the pool
+    assert job_spans[pending_job1.id]["job.queue.pool_position"] == 1
+    assert job_spans[pending_job2.id]["job.queue.pool_position"] == 1
+
     # tracing
     spans = get_trace("jobs")
     assert spans[-1].name == "CREATED"
     assert spans[-1].attributes["job.backend"] == "foo"
     assert spans[-2].attributes["job.backend"] == "bar"
+
+
+def test_job_queue_telemetry_for_worker_pools(monkeypatch, db):
+    monkeypatch.setattr(config, "MAX_WORKERS", {"test": 1})
+    monkeypatch.setattr(config, "MAX_DB_WORKERS", {"test": 2})
+    monkeypatch.setattr(
+        config,
+        "JOB_RESOURCE_WEIGHTS",
+        {"test": {"first": {re.compile("heavy"): 1.5}}},
+    )
+
+    # Setup jobs for 2 workspaces, "first" and "second"
+
+    # 1) Running non-db job for "first"; this will de-prioritize a DB job for "first"
+    running = job_factory(
+        workspace="first",
+        requires_db=False,
+        state=State.RUNNING,
+        status_code=StatusCode.INITIATED,
+    )
+    runjob_db_task_factory(running)
+
+    # 2) A job that is blocked on dependencies is not considered to be in the worker
+    # pool yet
+    blocked = job_factory(
+        workspace="second",
+        requires_db=True,
+        created_at=1,
+        wait_for_job_ids=[running.id],
+    )
+
+    # 3) A "heavy" DB job that needs extra DB workers (1.5); the "light" job for the
+    # second workspace will start first because this workspace already has a job running,
+    # which will leaves only 1 DB worker available, so this one will remain in the queue.
+    heavy = job_factory(
+        workspace="first", requires_db=True, created_at=2, action="heavy"
+    )
+
+    # 4) This newer DB job gets position 1 in the DB queue because its workspace
+    # has no currently running jobs. It will start using one of the two DB workers.
+    light = job_factory(workspace="second", requires_db=True, created_at=3)
+
+    # 5) This job gets position 1 in the non-DB pool and waits for the single non-DB worker.
+    non_db = job_factory(workspace="first", requires_db=False, created_at=4)
+
+    run_controller_loop_once()
+
+    job_spans = {
+        span.attributes["job.id"]: span.attributes
+        for span in get_trace("loop")
+        if span.name == "LOOP_JOB"
+    }
+    for job, position, required, available in (
+        # DB jobs; the heavy job is older, but the running non-DB job means the
+        # light job from the other workspace gets priority
+        (light, 1, 1, 2),
+        (heavy, 2, 1.5, 1),
+        # non-DB jobs
+        (non_db, 1, 1, 0),
+    ):
+        attrs = job_spans[job.id]
+        assert attrs["job.queue.pool_position"] == position
+        assert attrs["job.queue.required_units"] == required
+        assert attrs["job.queue.available_units"] == available
+    for job in (running, blocked):
+        assert not any(key.startswith("job.queue.") for key in job_spans[job.id])
+
+    run_controller_loop_once()
+    # After we run the loop again, the heavy job is still in the queue, but has
+    # moved to position 1
+    heavy_span = next(
+        span
+        for span in reversed(get_trace("loop"))
+        if span.name == "LOOP_JOB" and span.attributes["job.id"] == heavy.id
+    )
+    assert heavy_span.attributes["job.queue.pool_position"] == 1
 
 
 def test_handle_job_waiting_on_workers_resource_intensive_job(monkeypatch, db):

@@ -62,12 +62,14 @@ def main(exit_callback=lambda _: False):
 def handle_jobs():
     # Not strictly necessary but minimises the potential for weird issues
     invalidate_resource_usage_cache()
+    reset_worker_pool_counters()
 
     log.debug("Querying database for active jobs")
     active_jobs = find_where(Job, state__in=[State.PENDING, State.RUNNING])
     log.debug("Done query")
 
     running_for_workspace = collections.defaultdict(int)
+
     handled_jobs = []
 
     while active_jobs:
@@ -123,7 +125,7 @@ def handle_single_job(job):
     with tracer.start_as_current_span("LOOP_JOB") as span:
         tracing.set_span_job_metadata(span, job, extra=attrs)
         try:
-            handle_job(job, mode, paused)
+            handle_job(job, mode=mode, paused=paused)
         except Exception as exc:
             span.set_attribute("job.fatal_error", is_fatal_controller_error(exc))
             if is_fatal_controller_error(exc):
@@ -605,28 +607,58 @@ def calculate_resource_usage(backend):
     return ResourceUsage(non_db_jobs=non_db_jobs, db_jobs=db_jobs)
 
 
+# During a loop of active jobs, we record the position of each job in the queue,
+# by simply incrementing a counter if the job reaches the point where it's
+# handled but not started for some reason. We have one sort order for the loop, but
+# two pools of workers (DB and non-DB), so we're recording the position of each
+# job in its specific worker queue.
+
+WORKER_POOL_COUNTERS = collections.Counter()
+
+
+def reset_worker_pool_counters():
+    WORKER_POOL_COUNTERS.clear()
+
+
+def set_span_job_queue_metadata(job, required_resources, capacity, used_resources):
+    # The job is currently in the queue; it might be about to start, or it might
+    # stay in the queue waiting on workers. Increment the counter for
+    # this job's backend and worker pool, and add telemetry for its position
+    # in the worker pool during this loop.
+    pool = (job.backend, bool(job.requires_db))
+    WORKER_POOL_COUNTERS[pool] += 1
+    trace.get_current_span().set_attributes(
+        {
+            "job.queue.pool_position": WORKER_POOL_COUNTERS[pool],
+            "job.queue.required_units": required_resources,
+            "job.queue.available_units": max(0, capacity - used_resources),
+        }
+    )
+
+
 def get_reason_job_not_started(job):
     resource_usage = get_resource_usage(job.backend)
     required_resources = get_job_resource_weight(job)
-    if not job.requires_db:
-        if (
-            resource_usage.non_db_jobs + required_resources
-            > config.MAX_WORKERS[job.backend]
-        ):
-            return (
-                StatusCode.WAITING_ON_WORKERS,
-                "Waiting on available workers"
-                + (" for resource intensive job" if required_resources > 1 else ""),
-            )
+    if job.requires_db:
+        used_resources = resource_usage.db_jobs
+        capacity = config.MAX_DB_WORKERS[job.backend]
     else:
-        if (
-            resource_usage.db_jobs + required_resources
-            > config.MAX_DB_WORKERS[job.backend]
-        ):
+        used_resources = resource_usage.non_db_jobs
+        capacity = config.MAX_WORKERS[job.backend]
+
+    set_span_job_queue_metadata(job, required_resources, capacity, used_resources)
+
+    if used_resources + required_resources > capacity:
+        if job.requires_db:
             return (
                 StatusCode.WAITING_ON_DB_WORKERS,
                 "Waiting on available database workers",
             )
+        return (
+            StatusCode.WAITING_ON_WORKERS,
+            "Waiting on available workers"
+            + (" for resource intensive job" if required_resources > 1 else ""),
+        )
 
 
 def job_id_from_action(workspace_state, action):
