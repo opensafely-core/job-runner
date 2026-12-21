@@ -28,7 +28,7 @@ django==6.1.4
     # via opensafely-jobrunner
 execnet==2.1.2
     # via pytest-xdist
-filelock==4.3.2
+filelock==4.4.0
     # via
     #   python-discovery
     #   virtualenv
@@ -42,7 +42,7 @@ gunicorn==27.0.1
     # via opensafely-jobrunner
 harfile==0.7.1
     # via schemathesis
-hypothesis==6.170.27
+hypothesis==6.170.35
     # via
     #   hypothesis-graphql
     #   schemathesis
@@ -50,7 +50,7 @@ hypothesis-graphql==0.13.7
     # via schemathesis
 identify==2.6.20
     # via pre-commit
-idna==3.20
+idna==3.21
     # via
     #   anyio
     #   requests
@@ -126,7 +126,7 @@ packaging==26.4
     #   opentelemetry-instrumentation
     #   pytest
     #   virtualenv
-platformdirs==4.14.9
+platformdirs==4.14.10
     # via virtualenv
 pluggy==1.7.0
     # via
@@ -158,7 +158,7 @@ pytest-responses==0.6.0
 pytest-xdist==3.8.0
 python-dateutil==4.0.0
     # via freezegun
-python-discovery==1.9.9
+python-discovery==1.9.11
     # via virtualenv
 pyyaml==6.0.4
     # via
@@ -215,7 +215,7 @@ urllib3==2.8.0
     # via
     #   requests
     #   responses
-virtualenv==21.15.14
+virtualenv==21.17.0
     # via pre-commit
 werkzeug==3.1.9
     # via schemathesis
