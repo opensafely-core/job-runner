@@ -2,7 +2,7 @@
 #    uv export --format requirements-txt --frozen --no-hashes --all-groups --all-extras
 anyio==4.16.0
     # via schemathesis
-asgiref==3.13.0
+asgiref==3.14.0
     # via django
 attrs==26.1.0
     # via
@@ -20,7 +20,7 @@ colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
 coverage==7.18.0
     # via pytest-cov
-distlib==0.4.4
+distlib==0.4.5
     # via virtualenv
 distro==1.9.0
     # via ruyaml
@@ -28,7 +28,7 @@ django==6.1.4
     # via opensafely-jobrunner
 execnet==2.1.2
     # via pytest-xdist
-filelock==4.4.0
+filelock==4.6.1
     # via
     #   python-discovery
     #   virtualenv
@@ -42,7 +42,7 @@ gunicorn==27.0.1
     # via opensafely-jobrunner
 harfile==0.7.1
     # via schemathesis
-hypothesis==6.170.35
+hypothesis==6.176.1
     # via
     #   hypothesis-graphql
     #   schemathesis
@@ -50,7 +50,7 @@ hypothesis-graphql==0.13.7
     # via schemathesis
 identify==2.6.20
     # via pre-commit
-idna==3.21
+idna==3.22
     # via
     #   anyio
     #   requests
@@ -70,7 +70,7 @@ mdurl==0.1.2
     # via markdown-it-py
 nodeenv==1.12.0
     # via pre-commit
-opensafely-pipeline @ https://github.com/opensafely-core/pipeline/archive/refs/tags/v2026.10.12.113621.zip
+opensafely-pipeline @ https://github.com/opensafely-core/pipeline/archive/refs/tags/v2026.12.22.141135.zip
     # via opensafely-jobrunner
 opentelemetry-api==1.46.1
     # via
@@ -126,7 +126,7 @@ packaging==26.4
     #   opentelemetry-instrumentation
     #   pytest
     #   virtualenv
-platformdirs==4.14.10
+platformdirs==4.15.1
     # via virtualenv
 pluggy==1.7.0
     # via
@@ -134,7 +134,7 @@ pluggy==1.7.0
     #   pytest-cov
     #   pytest-xdist
 pre-commit==4.7.0
-protobuf==7.36.2
+protobuf==7.37.0
     # via
     #   googleapis-common-protos
     #   opentelemetry-proto
@@ -159,9 +159,9 @@ pytest-responses==0.6.0
 pytest-xdist==3.9.0
 python-dateutil==4.0.0
     # via freezegun
-python-discovery==1.9.11
+python-discovery==1.9.14
     # via virtualenv
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   pre-commit
     #   responses
@@ -214,11 +214,11 @@ tzdata==2026.6
     # via
     #   django
     #   python-dateutil
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   requests
     #   responses
-virtualenv==21.17.0
+virtualenv==21.18.1
     # via pre-commit
 werkzeug==3.1.9
     # via schemathesis
