@@ -28,7 +28,7 @@ django==6.1.4
     # via opensafely-jobrunner
 execnet==2.1.2
     # via pytest-xdist
-filelock==4.6.1
+filelock==4.7.0
     # via
     #   python-discovery
     #   virtualenv
@@ -40,9 +40,9 @@ graphql-core==3.3.2
     # via hypothesis-graphql
 gunicorn==27.0.1
     # via opensafely-jobrunner
-harfile==0.7.1
+harfile==0.8.0
     # via schemathesis
-hypothesis==6.176.1
+hypothesis==6.177.3
     # via
     #   hypothesis-graphql
     #   schemathesis
@@ -62,7 +62,7 @@ jsonschema-rs==0.67.0
     # via schemathesis
 jsonschema-specifications==2025.9.1
     # via jsonschema
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via rich
 markupsafe==3.0.4
     # via werkzeug
@@ -126,7 +126,7 @@ packaging==26.4
     #   opentelemetry-instrumentation
     #   pytest
     #   virtualenv
-platformdirs==4.15.1
+platformdirs==4.16.0
     # via virtualenv
 pluggy==1.7.0
     # via
@@ -134,11 +134,11 @@ pluggy==1.7.0
     #   pytest-cov
     #   pytest-xdist
 pre-commit==4.7.0
-protobuf==7.37.0
+protobuf==7.37.1
     # via
     #   googleapis-common-protos
     #   opentelemetry-proto
-pygments==2.21.0
+pygments==2.21.1
     # via
     #   pytest
     #   rich
@@ -159,7 +159,7 @@ pytest-responses==0.6.0
 pytest-xdist==3.9.0
 python-dateutil==4.0.0
     # via freezegun
-python-discovery==1.9.14
+python-discovery==1.9.15
     # via virtualenv
 pyyaml==6.0.5
     # via
@@ -218,7 +218,7 @@ urllib3==2.8.1
     # via
     #   requests
     #   responses
-virtualenv==21.18.1
+virtualenv==21.19.0
     # via pre-commit
 werkzeug==3.1.9
     # via schemathesis
