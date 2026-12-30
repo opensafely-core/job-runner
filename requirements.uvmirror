@@ -58,7 +58,7 @@ iniconfig==2.3.1
     # via pytest
 jsonschema==4.26.0
     # via opensafely-jobrunner
-jsonschema-rs==0.66.1
+jsonschema-rs==0.67.0
     # via schemathesis
 jsonschema-specifications==2025.9.1
     # via jsonschema
@@ -72,7 +72,7 @@ nodeenv==1.12.0
     # via pre-commit
 opensafely-pipeline @ https://github.com/opensafely-core/pipeline/archive/refs/tags/v2026.12.22.141135.zip
     # via opensafely-jobrunner
-opentelemetry-api==1.46.1
+opentelemetry-api==1.46.2
     # via
     #   opentelemetry-exporter-http-transport
     #   opentelemetry-exporter-otlp-proto-http
@@ -82,41 +82,41 @@ opentelemetry-api==1.46.1
     #   opentelemetry-instrumentation-wsgi
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
-opentelemetry-exporter-http-transport==0.67b1
+opentelemetry-exporter-http-transport==0.67b2
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-common==0.67b1
+opentelemetry-exporter-otlp-common==0.67b2
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-common==1.46.1
+opentelemetry-exporter-otlp-proto-common==1.46.2
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-http==1.46.1
+opentelemetry-exporter-otlp-proto-http==1.46.2
     # via opensafely-jobrunner
-opentelemetry-instrumentation==0.67b1
+opentelemetry-instrumentation==0.67b2
     # via
     #   opentelemetry-instrumentation-django
     #   opentelemetry-instrumentation-requests
     #   opentelemetry-instrumentation-wsgi
-opentelemetry-instrumentation-django==0.67b1
+opentelemetry-instrumentation-django==0.67b2
     # via opensafely-jobrunner
-opentelemetry-instrumentation-requests==0.67b1
+opentelemetry-instrumentation-requests==0.67b2
     # via opensafely-jobrunner
-opentelemetry-instrumentation-wsgi==0.67b1
+opentelemetry-instrumentation-wsgi==0.67b2
     # via opentelemetry-instrumentation-django
-opentelemetry-proto==1.46.1
+opentelemetry-proto==1.46.2
     # via
     #   opentelemetry-exporter-otlp-proto-common
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-sdk==1.46.1
+opentelemetry-sdk==1.46.2
     # via
     #   opentelemetry-exporter-otlp-common
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-semantic-conventions==0.67b1
+opentelemetry-semantic-conventions==0.67b2
     # via
     #   opentelemetry-instrumentation
     #   opentelemetry-instrumentation-django
     #   opentelemetry-instrumentation-requests
     #   opentelemetry-instrumentation-wsgi
     #   opentelemetry-sdk
-opentelemetry-util-http==0.67b1
+opentelemetry-util-http==0.67b2
     # via
     #   opentelemetry-instrumentation-django
     #   opentelemetry-instrumentation-requests
@@ -189,10 +189,10 @@ ruamel-yaml==0.19.1
     # via opensafely-pipeline
 ruamel-yaml-clib==0.2.15
     # via opensafely-pipeline
-ruff==0.17.7
+ruff==0.17.8
 ruyaml==0.91.0
     # via opensafely-pipeline
-schemathesis==4.36.2
+schemathesis==4.36.5
 setuptools==84.2.1
     # via ruyaml
 sortedcontainers==2.4.0
